@@ -11,5 +11,6 @@ public enum XdpSocketBindMode : ushort
     SharedUMem = LibXdp.XDP_SHARED_UMEM,
     Copy = LibXdp.XDP_COPY,
     ZeroCopy = LibXdp.XDP_ZEROCOPY,
-    UseNeedWakeup = LibXdp.XDP_USE_NEED_WAKEUP
+    UseNeedWakeup = LibXdp.XDP_USE_NEED_WAKEUP,
+    UseScatterGather = LibXdp.XDP_USE_SG
 }

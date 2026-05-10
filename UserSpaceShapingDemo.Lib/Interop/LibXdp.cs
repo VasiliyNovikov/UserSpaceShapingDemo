@@ -1,3 +1,6 @@
+// https://github.com/xdp-project/xdp-tools/blob/main/headers/linux/if_xdp.h
+// https://github.com/xdp-project/xdp-tools/blob/main/headers/linux/if_link.h
+// https://github.com/xdp-project/xdp-tools/blob/main/headers/xdp/xsk.h
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -14,31 +17,38 @@ internal static unsafe partial class LibXdp
 
     private static bool? IsLegacyLibValue;
 
-    public const ushort XDP_SHARED_UMEM = 0b0001;
-    public const ushort XDP_COPY        = 0b0010; // Force copy-mode
-    public const ushort XDP_ZEROCOPY    = 0b0100; // Force zero-copy mode
-    /* If this option is set, the driver might go sleep and in that case
-     * the XDP_RING_NEED_WAKEUP flag in the fill and/or Tx rings will be
-     * set. If it is set, the application need to explicitly wake up the
-     * driver with a poll() (Rx and Tx) or sendto() (Tx only). If you are
-     * running the driver and the application on the same core, you should
-     * use this option so that the kernel will yield to the user space
-     * application.
-     */
-    public const ushort XDP_USE_NEED_WAKEUP = 0b1000;
+    public const ushort XDP_SHARED_UMEM     = 1 << 0;
+    public const ushort XDP_COPY            = 1 << 1; // Force copy-mode
+    public const ushort XDP_ZEROCOPY        = 1 << 2; // Force zero-copy mode
+    // If this option is set, the driver might go sleep and in that case
+    // the XDP_RING_NEED_WAKEUP flag in the fill and/or Tx rings will be
+    // set. If it is set, the application need to explicitly wake up the
+    // driver with a poll() (Rx and Tx) or sendto() (Tx only). If you are
+    // running the driver and the application on the same core, you should
+    // use this option so that the kernel will yield to the user space application.
+    public const ushort XDP_USE_NEED_WAKEUP = 1 << 3;
+    // XDP Use Scatter-Gather.
+    // By setting this option, userspace application indicates that it can
+    // handle multiple descriptors per packet thus enabling AF_XDP to split
+    // multi-buffer XDP frames into multiple Rx descriptors.
+    // Without this set such frames will be dropped.
+    public const ushort XDP_USE_SG          = 1 << 4;
 
     public const uint XDP_RING_NEED_WAKEUP = 1;
     public const uint XSK_RING_CONS__DEFAULT_NUM_DESCS = 2048;
     public const uint XSK_RING_PROD__DEFAULT_NUM_DESCS = 2048;
 
-    public const uint XSK_UMEM__DEFAULT_FRAME_SIZE = 4096;
+    public const byte XSK_UMEM__DEFAULT_FRAME_SHIFT = 12; 
+    public const uint XSK_UMEM__DEFAULT_FRAME_SIZE = 1 << XSK_UMEM__DEFAULT_FRAME_SHIFT;
     public const uint XSK_UMEM__DEFAULT_FRAME_HEADROOM = 0;
     public const uint XSK_UMEM__DEFAULT_FLAGS = 0;
+    public const uint XSK_UMEM__DEFAULT_TX_METADATA_LEN = 0;
 
-    public const uint XDP_FLAGS_UPDATE_IF_NOEXIST = 0b0001;
-    public const uint XDP_FLAGS_SKB_MODE          = 0b0010;
-    public const uint XDP_FLAGS_DRV_MODE          = 0b0100;
-    public const uint XDP_FLAGS_HW_MODE           = 0b1000;
+    public const uint XDP_FLAGS_UPDATE_IF_NOEXIST = 1 << 0;
+    public const uint XDP_FLAGS_SKB_MODE          = 1 << 1;
+    public const uint XDP_FLAGS_DRV_MODE          = 1 << 2;
+    public const uint XDP_FLAGS_HW_MODE           = 1 << 3;
+    public const uint XDP_FLAGS_REPLACE           = 1 << 4;
 
     public static bool IsLegacyLib
     {
